@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쥐빈 연애 시뮬레이션 — 옥쥐</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #f9a8d4;
+  --pink-dark: #ec4899;
+  --pink-light: #fdf2f8;
+  --pink-pale: #fff0f9;
+  --blue: #93c5fd;
+  --blue-dark: #3b82f6;
+  --blue-light: #eff6ff;
+  --gold: #fbbf24;
+  --gold-light: #fffbeb;
+  --green: #6ee7b7;
+  --green-dark: #059669;
+  --purple: #c4b5fd;
+  --purple-dark: #7c3aed;
+  --red: #fca5a5;
+  --red-dark: #dc2626;
+  --gray: #e5e7eb;
+  --gray-dark: #6b7280;
+  --text: #1f2937;
+  --text-light: #6b7280;
+  --bg: #fff5fb;
+  --card: #ffffff;
+  --border: rgba(249,168,212,0.4);
+  --shadow: 0 4px 24px rgba(236,72,153,0.08);
+}
+
+body {
+  font-family: 'Nanum Gothic', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(249,168,212,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(147,197,253,0.12) 0%, transparent 50%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+#app {
+  width: 100%;
+  max-width: 780px;
+}
+
+/* ── 배경 테마 ── */
+.bg-palace { background: linear-gradient(135deg, #fff5fb 0%, #fdf4ff 100%); }
+.bg-night { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); }
+.bg-village { background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); }
+.bg-cold { background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); }
+.bg-danger { background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 100%); }
+
+/* ── 타이틀 화면 ── */
+.title-screen {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: white;
+  border-radius: 24px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow), 0 0 0 6px rgba(249,168,212,0.08);
+  position: relative;
+  overflow: hidden;
+}
+.title-screen::before {
+  content: '✿ ✿ ✿';
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--pink);
+  font-size: 14px;
+  letter-spacing: 8px;
+}
+.title-screen::after {
+  content: '✿ ✿ ✿';
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--pink);
+  font-size: 14px;
+  letter-spacing: 8px;
+}
+.title-logo {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  margin: 1.5rem 0 0.5rem;
+  text-shadow: 0 2px 8px rgba(236,72,153,0.2);
+}
+.title-sub {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+.title-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 2;
+  margin: 1.5rem auto;
+  max-width: 400px;
+}
+.title-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 1.5rem 0;
+  color: var(--pink);
+  font-size: 12px;
+}
+.title-divider::before, .title-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pink), transparent);
+}
+.start-btn {
+  background: linear-gradient(135deg, var(--pink-dark), #db2777);
+  color: white;
+  border: none;
+  padding: 1rem 3rem;
+  border-radius: 50px;
+  font-size: 16px;
+  font-family: 'Nanum Gothic', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(236,72,153,0.3);
+  margin-top: 0.5rem;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(236,72,153,0.4); }
+.start-btn:active { transform: translateY(0); }
+
+/* ── 게임 화면 레이아웃 ── */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── 상단 HUD ── */
+.hud {
+  background: white;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+}
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.chapter-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chapter-badge {
+  background: linear-gradient(135deg, var(--pink-dark), #db2777);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.chapter-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.route-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.route-badge.okje { background: #fdf2f8; color: var(--pink-dark); border: 1px solid var(--pink); }
+.route-badge.uusi { background: var(--blue-light); color: var(--blue-dark); border: 1px solid var(--blue); }
+.route-badge.none { background: var(--gray); color: var(--gray-dark); border: 1px solid #d1d5db; }
+
+/* 호감도 */
+.affection-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.aff-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aff-label {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 48px;
+  white-space: nowrap;
+}
+.aff-label.okje { color: var(--pink-dark); }
+.aff-label.uusi { color: var(--blue-dark); }
+.aff-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: var(--gray);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.aff-bar {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+}
+.aff-bar.okje { background: linear-gradient(90deg, var(--pink), var(--pink-dark)); }
+.aff-bar.uusi { background: linear-gradient(90deg, var(--blue), var(--blue-dark)); }
+.hearts {
+  display: flex;
+  gap: 2px;
+  font-size: 12px;
+}
+
+/* 능력치 토글 */
+.stat-toggle-btn {
+  background: var(--pink-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.stat-toggle-btn:hover { background: var(--pink); color: white; }
+
+.stat-panel {
+  display: none;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.stat-panel.open { display: grid; }
+.stat-item {
+  text-align: center;
+}
+.stat-icon { font-size: 18px; margin-bottom: 2px; }
+.stat-name { font-size: 10px; color: var(--text-light); font-weight: 700; }
+.stat-val { font-size: 13px; font-weight: 800; color: var(--text); }
+.stat-mini-bar {
+  height: 4px;
+  background: var(--gray);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.stat-mini-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s;
+}
+
+/* ── 장면 박스 ── */
+.scene-card {
+  background: white;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+.scene-bg-strip {
+  height: 6px;
+  width: 100%;
+}
+.scene-body {
+  padding: 1.5rem;
+}
+.scene-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.speaker-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.speaker-name {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.speaker-name.narrator { background: #f3f4f6; color: var(--gray-dark); }
+.speaker-name.riku { background: var(--pink-light); color: var(--pink-dark); }
+.speaker-name.okje-sp { background: #fdf2f8; color: var(--pink-dark); border: 1px solid var(--pink); }
+.speaker-name.uusi-sp { background: var(--blue-light); color: var(--blue-dark); border: 1px solid var(--blue); }
+.speaker-name.other { background: #f0fdf4; color: #065f46; }
+
+.scene-text {
+  font-size: 15px;
+  line-height: 2;
+  color: var(--text);
+  white-space: pre-line;
+  font-family: 'Nanum Myeongjo', serif;
+}
+
+/* 꽃잎 장식 */
+.petal-deco {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  font-size: 20px;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* ── 선택지 ── */
+.choices-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choice-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(249,168,212,0.1);
+}
+.choice-card:hover:not(.locked):not(.disabled) {
+  border-color: var(--pink-dark);
+  background: var(--pink-pale);
+  transform: translateX(4px);
+  box-shadow: 0 4px 16px rgba(236,72,153,0.15);
+}
+.choice-card.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #f9fafb;
+}
+.choice-card.disabled {
+  pointer-events: none;
+}
+.choice-card.selected {
+  border-color: var(--pink-dark);
+  background: var(--pink-pale);
+}
+.choice-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pink-light);
+  color: var(--pink-dark);
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--pink);
+}
+.choice-num.locked-icon {
+  background: var(--gray);
+  color: var(--gray-dark);
+  border-color: #d1d5db;
+}
+.choice-content { flex: 1; }
+.choice-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  font-weight: 700;
+}
+.choice-req {
+  font-size: 11px;
+  color: var(--red-dark);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.choice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.choice-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.tag-okje { background: #fdf2f8; color: var(--pink-dark); }
+.tag-uusi { background: var(--blue-light); color: var(--blue-dark); }
+.tag-stat { background: #f0fdf4; color: #065f46; }
+.tag-minus { background: #fff1f2; color: var(--red-dark); }
+
+/* ── 결과 박스 ── */
+.result-card {
+  background: var(--pink-pale);
+  border: 1.5px solid var(--pink);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  display: none;
+}
+.result-card.show { display: block; }
+.result-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.result-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.9;
+  white-space: pre-line;
+  font-family: 'Nanum Myeongjo', serif;
+}
+.stat-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.stat-change {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 10px;
+  animation: popIn 0.3s cubic-bezier(.4,0,.2,1);
+}
+.stat-change.plus { background: #d1fae5; color: #065f46; }
+.stat-change.minus { background: #fee2e2; color: var(--red-dark); }
+
+@keyframes popIn {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ── 다음 버튼 ── */
+.next-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--pink-dark), #db2777);
+  color: white;
+  border: none;
+  padding: 0.875rem;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Nanum Gothic', sans-serif;
+  cursor: pointer;
+  display: none;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(236,72,153,0.25);
+}
+.next-btn.show { display: block; }
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(236,72,153,0.35); }
+
+/* ── 이벤트 화면 ── */
+.event-card {
+  background: white;
+  border-radius: 20px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 24px rgba(251,191,36,0.15);
+  overflow: hidden;
+}
+.event-header {
+  background: linear-gradient(135deg, var(--gold), #f59e0b);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.event-icon { font-size: 24px; }
+.event-title { font-size: 16px; font-weight: 800; color: #78350f; }
+.event-subtitle { font-size: 12px; color: #92400e; margin-top: 2px; }
+.event-body { padding: 1.5rem; }
+.event-desc {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.9;
+  white-space: pre-line;
+  font-family: 'Nanum Myeongjo', serif;
+  margin-bottom: 1rem;
+}
+.event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-choice {
+  background: var(--gold-light);
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  padding: 0.875rem 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+  font-weight: 700;
+  color: #78350f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.event-choice:hover { background: var(--gold); transform: translateX(4px); }
+.event-reward {
+  font-size: 11px;
+  background: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: #78350f;
+  border: 1px solid var(--gold);
+  white-space: nowrap;
+}
+
+/* ── 엔딩 화면 ── */
+.ending-screen {
+  background: white;
+  border-radius: 24px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow), 0 0 0 6px rgba(249,168,212,0.08);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.ending-flowers {
+  font-size: 28px;
+  margin-bottom: 1rem;
+  opacity: 0.6;
+}
+.ending-grade {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 16px;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+}
+.grade-best { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid var(--gold); }
+.grade-normal { background: var(--blue-light); color: var(--blue-dark); border: 1px solid var(--blue); }
+.grade-bad { background: #fff1f2; color: var(--red-dark); border: 1px solid var(--red); }
+
+.ending-route-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+  margin-left: 6px;
+}
+.ending-title {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+.ending-divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pink-dark), transparent);
+  margin: 0 auto 1.5rem;
+}
+.ending-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 2.1;
+  white-space: pre-line;
+  font-family: 'Nanum Myeongjo', serif;
+  text-align: left;
+  background: var(--pink-pale);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+}
+.ending-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.ending-stat {
+  text-align: center;
+  background: var(--pink-light);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  min-width: 80px;
+}
+.ending-stat-label { font-size: 10px; color: var(--text-light); font-weight: 700; }
+.ending-stat-val { font-size: 20px; font-weight: 800; color: var(--pink-dark); }
+
+.retry-btn {
+  background: white;
+  border: 1.5px solid var(--pink-dark);
+  color: var(--pink-dark);
+  padding: 0.875rem 2.5rem;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Nanum Gothic', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin: 0 6px;
+}
+.retry-btn:hover { background: var(--pink-pale); transform: translateY(-2px); }
+
+/* ── 플로팅 알림 ── */
+.float-notif {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: white;
+  border: 1.5px solid var(--pink);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  box-shadow: 0 4px 16px rgba(236,72,153,0.2);
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 1.7s forwards;
+  z-index: 1000;
+  pointer-events: none;
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ── 반응형 ── */
+@media (max-width: 500px) {
+  .stat-panel { grid-template-columns: repeat(5, 1fr); }
+  .scene-text { font-size: 14px; }
+  .title-logo { font-size: 28px; }
+}
+
+/* ── 진행바 ── */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.progress-bar-bg {
+  flex: 1;
+  height: 4px;
+  background: var(--gray);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--pink-dark));
+  border-radius: 99px;
+  transition: width 0.5s;
+}
+.progress-text { font-size: 10px; color: var(--text-light); font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════
+// 게임 상태
+// ══════════════════════════════════════════
+const G = {
+  chapter: 0,
+  route: 'none', // none / okje / uusi
+  okje: 0,
+  uusi: 0,
+  stats: { 품격: 20, 지력: 20, 체력: 20, 매력: 20, 담력: 20 },
+  flags: {},
+  statOpen: false,
+  lastChoice: null,
+  totalChapters: 25
+};
+
+const STAT_ICONS = { 품격: '👑', 지력: '📖', 체력: '💪', 매력: '✨', 담력: '🗡️' };
+const STAT_COLORS = { 품격: '#db2777', 지력: '#7c3aed', 체력: '#059669', 매력: '#d97706', 담력: '#dc2626' };
+
+// ══════════════════════════════════════════
+// 챕터 데이터 (25챕터)
+// ══════════════════════════════════════════
+const CHAPTERS = [
+
+// ────────────────────────────────
+// 1챕터
+// ────────────────────────────────
+{
+  id: 1,
+  title: '입궁 첫날',
+  type: 'story',
+  bg: 'bg-palace',
+  strip: 'linear-gradient(90deg, #f9a8d4, #fbcfe8)',
+  deco: '🌸',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '나는... 쥐다.\n\n사회적 배려쥐 전형으로 입궁한 지 첫날.\n\n여기저기 찢어진 메이드복을 간신히 꿰매 입고.\n낯선 궁 복도를 걷다 길을 잃어버렸당.' },
+    { speaker: '리쿠', avatar: '🐭', text: '쮝... 여기가 어디지...?\n\n왼쪽도 복도. 오른쪽도 복도.\n\n쥐고을에선 눈 감고도 돌아다녔는뎅...\n히히 그땐 좋았당.' },
+    { speaker: 'narrator', avatar: '📜', text: '그때. 발소리가 들려왔다.\n\n누군가 이쪽으로 오고 있다.' }
+  ],
+  choices: [
+    {
+      text: '일단 기둥 뒤에 숨는다. 쥐니까 숨는 건 자신 있지.',
+      result: '기둥 뒤에 몸을 숨겼다.\n\n가까이 다가온 발소리가 바로 옆에서 멈췄다.\n\n볼에 흉터가 있는 남자였다.\n차갑고 무표정한 얼굴.\n\n"...거기 계신 거 압니다. 마마."\n\n쥐각에 걸렸당 ㄱ-\n\n유우시가 길을 알려줬다. 하나도 안 친절하게.',
+      okje: 0, uusi: 8,
+      statChanges: { 담력: -3 },
+      tags: ['uusi +8'],
+      setFlag: 'met_uusi_first'
+    },
+    {
+      text: '당당하게 길을 묻는다. 리쿠 당당한 쥐거든.',
+      result: '고개를 드는 순간.\n\n눈앞에 서 있는 사람이 예사롭지 않은 분위기를 풍겼다.\n\n옥제였다.\n\n"어찌 여기 혼자 있는 것이오?"\n"저... 길을 잃었사옵니다. 쮝."\n\n전하가 피식 웃으셨다.\n그리고 직접 쥐궁 방향을 알려주셨다.\n\n리쿠 얼굴 사과처럼 빨개졌당 ////',
+      okje: 10, uusi: 0,
+      statChanges: { 담력: 5, 매력: 3 },
+      tags: ['옥제 +10', '담력 +5'],
+      setFlag: 'met_okje_first'
+    },
+    {
+      text: '"저 여기 있어요!!" 솔직하게 나타난다.',
+      result: '둘 다 있었다.\n\n옥제와 유우시가 함께 복도를 걷고 있었던 것.\n\n전하는 웃으셨고.\n유우시는 무표정이었다.\n\n"용기있는 쥐구나."\n"...담이 크십니다."\n\n둘의 반응이 너무나도 달랐다.',
+      okje: 5, uusi: 5,
+      statChanges: { 담력: 8, 매력: 2 },
+      tags: ['옥제 +5', '유우시 +5', '담력 +8'],
+      setFlag: 'met_both'
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 2챕터
+// ────────────────────────────────
+{
+  id: 2,
+  title: '쥐궁 첫날 밤',
+  type: 'story',
+  bg: 'bg-night',
+  strip: 'linear-gradient(90deg, #312e81, #4c1d95)',
+  deco: '🌙',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '쥐궁에 홀로 남겨진 첫날 밤.\n\n화려한 것들로 가득한 방이지만\n어딘가 공허했당.\n\n쥐고을 박씨이모가 보고싶당ㅠ_ㅠ' },
+    { speaker: '리쿠', avatar: '🐭', text: '흑... 쮝... 쮜이이...\n\n리쿠 집에 가고싶어...' },
+    { speaker: 'narrator', avatar: '📜', text: '그때 문 밖에서 인기척이 났다.\n\n"쥐빈마마. 주무십니까."' }
+  ],
+  choices: [
+    {
+      text: '"유우시야?? 들어와!!" 반긴다.',
+      result: '유우시가 문을 열고 들어왔다.\n\n손에 따뜻한 차가 들려있었다.\n\n"잠이 안 오실 것 같아서."\n\n말은 무뚝뚝한데.\n어딘가 챙겨주는 것 같았당.\n\n히히 이녀석 생각보다 귀엽잖아.',
+      okje: 0, uusi: 10,
+      statChanges: { 담력: 3 },
+      tags: ['유우시 +10'],
+    },
+    {
+      text: '"괜찮아요." 혼자 버틴다. 리쿠 강한 쥐거든.',
+      result: '혼자 뒤척이다 결국 잠이 들었다.\n\n꿈에서 쥐고을이 보였당.\n\n홍씨아저씨. 박씨이모. 쌀 창고.\n\n잠결에 눈물이 흘렀당.',
+      okje: 0, uusi: 0,
+      statChanges: { 담력: 5, 체력: -3 },
+      tags: ['담력 +5'],
+    },
+    {
+      text: '전하를 생각하며 잠을 청한다. 오늘 처음 뵌 분인데 자꾸 생각나당.',
+      result: '전하 얼굴이 자꾸 떠올랐당.\n\n어쩌면 이 궁 생활도 나쁘지 않을 수도 있겠다는 생각이 들었당.\n\n쥐꼬리가 살랑살랑 흔들렸당.\n\n히히.',
+      okje: 8, uusi: 0,
+      statChanges: { 매력: 3 },
+      tags: ['옥제 +8'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 A — 정상궁 특훈
+// ────────────────────────────────
+{
+  id: 3,
+  title: '정상궁 특훈',
+  type: 'event',
+  bg: 'bg-palace',
+  eventIcon: '👑',
+  eventTitle: '정상궁 특훈',
+  eventSubtitle: '쥐품격을 올려라!',
+  strip: 'linear-gradient(90deg, #fbbf24, #f59e0b)',
+  desc: '정상궁님이 리쿠를 불렀다.\n\n"머리 위에 물잔을 올리고 걸으시오.\n다섯 번 왕복하면 오늘 수업은 끝이오."\n\n물잔이 생각보다 무겁당ㅡ_ㅡ\n어떻게 할까.',
+  choices: [
+    { text: '최선을 다해 천천히 걷는다. 리쿠 할 수 있어.', reward: '품격 +12', statChanges: { 품격: 12 } },
+    { text: '빠르게 끝내고 싶어서 서두른다. 뚝. 아 떨어졌당.', reward: '품격 +3, 체력 +5', statChanges: { 품격: 3, 체력: 5 } },
+    { text: '일부러 귀엽게 실수한다. 히히 봐주겠지.', reward: '매력 +8, 품격 -3', statChanges: { 매력: 8, 품격: -3 } }
+  ]
+},
+
+// ────────────────────────────────
+// 3챕터
+// ────────────────────────────────
+{
+  id: 4,
+  title: '궁녀들의 괴롭힘',
+  type: 'story',
+  bg: 'bg-palace',
+  strip: 'linear-gradient(90deg, #fca5a5, #f87171)',
+  deco: '💢',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '입궁한 지 한 달.\n\n사회적 배려쥐 전형으로 들어왔다는 소문이 퍼졌는지\n다른 궁녀들이 리쿠를 대놓고 무시하기 시작했다.' },
+    { speaker: '궁녀', avatar: '😤', text: '"어디서 시궁창 냄새가 나더니... 쥐냄새구나? 깔깔"\n\n"에이 궁녀님 그러지 마세요~\n그러다 궁폭위원회 열립니다~ 깔깔"' },
+    { speaker: '리쿠', avatar: '🐭', text: '쮝....\n\n억울해.ㅠ_ㅠ\n리쿠 샤워도 자주 하고 데오도 바르고\n칫솔도 세 개나 챙겨다니는 깔끔쥐인데...' }
+  ],
+  choices: [
+    {
+      text: '"저는 시궁창쥐가 아니에요!!" 반박한다.',
+      result: '목소리가 생각보다 크게 나왔다.\n\n궁녀들이 잠깐 멈췄다.\n\n"어머 얘 보게나"\n\n기세에 눌렸는지 슬슬 자리를 피했다.\n\n리쿠 속이 조금 시원했당.\n근데 눈물이 나왔당. 억울해서.',
+      okje: 0, uusi: 5,
+      statChanges: { 담력: 8, 매력: -2 },
+      tags: ['담력 +8'],
+    },
+    {
+      text: '꾹 참는다. 여기서 싸우면 리쿠만 손해다.',
+      result: '이를 악물었다.\n\n참았다.\n\n복도 끝에서 유우시가 이 장면을 보고 있었다.\n그는 아무 말도 하지 않았다.\n\n근데 그날 저녁 쥐궁 앞에 세면도구 세트가 놓여있었다.\n작은 메모와 함께.\n\n"...필요하실 것 같아서."',
+      okje: 0, uusi: 12,
+      statChanges: { 담력: 5, 품격: 5 },
+      tags: ['유우시 +12', '품격 +5'],
+    },
+    {
+      text: '눈물을 보인다. 서럽당ㅠ_ㅠ',
+      result: '눈물이 터졌당.\n\n궁녀들이 당황한 것 같았다.\n\n그때 전하가 지나가시다가 이 장면을 보셨다.\n\n"여봐라. 쥐빈에게 무례한 것이냐."\n\n순식간에 복도가 조용해졌다.\n\n전하가 리쿠를 보셨다.\n"괜찮소?"',
+      okje: 12, uusi: 0,
+      statChanges: { 매력: 5, 담력: -3 },
+      tags: ['옥제 +12'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 4챕터
+// ────────────────────────────────
+{
+  id: 5,
+  title: '승은',
+  type: 'story',
+  bg: 'bg-night',
+  strip: 'linear-gradient(90deg, #f9a8d4, #ec4899)',
+  deco: '🌹',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '비밀 호수를 발견한 날.\n\n혼자 마음을 달래고 있었는데\n병사들에게 둘러싸이고 말았다.' },
+    { speaker: '병사', avatar: '⚔️', text: '"소속을 말하거라!"\n"저... 사회적 배려쥐 전형으로 입궁한... 쮝... 리쿠라 하옵니다."' },
+    { speaker: 'narrator', avatar: '📜', text: '놀라서 몸을 숙이는 순간.\n\n여러 번 꿰맨 메이드복이 갑자기 찢어졌당.\n\n하필... 엉덩이 부분이...\n\n쥐꼬리가 만천하에 드러났당.\n\n"쮜이익..."\n"여봐라 이자를 깨끗이 씻겨 내 방으로."' }
+  ],
+  choices: [
+    {
+      text: '"히야앙!!!!! 싫어요!!" 발버둥 친다.',
+      result: '발버둥 쳐봤지만 소용없었다.\n\n그렇게 씻겨지고 전하 앞에 서게 됐다.\n\n전하가 리쿠의 찢어진 메이드복을 보시더니\n새 옷을 하사하셨다.\n\n"앞으로 옷감이 필요하면 말하거라."',
+      okje: 8, uusi: 0,
+      statChanges: { 담력: 3, 매력: 5 },
+      tags: ['옥제 +8'],
+    },
+    {
+      text: '그냥 체념한다. 어차피 쥐빈이 되는 거잖아.',
+      result: '체념하고 따라갔다.\n\n전하 방은 생각보다 따뜻했다.\n\n전하가 리쿠의 쥐꼬리를 보시더니\n"참 탐스럽구나" 하셨다.\n\n리쿠 얼굴이 빨개졌당.',
+      okje: 10, uusi: 0,
+      statChanges: { 품격: 3 },
+      tags: ['옥제 +10'],
+    },
+    {
+      text: '꼬리를 잡아당겨 숨긴다. 부끄러워요!!',
+      result: '"보1지마세요..."\n\n전하가 웃으셨다.\n\n"어여쁜 것. 숨길 것이 없구나."\n\n쥐꼬리가 부들부들 떨렸당.',
+      okje: 12, uusi: 0,
+      statChanges: { 매력: 8 },
+      tags: ['옥제 +12', '매력 +8'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 B — 수라간 요리
+// ────────────────────────────────
+{
+  id: 6,
+  title: '수라간 요리 수업',
+  type: 'event',
+  bg: 'bg-palace',
+  eventIcon: '🍳',
+  eventTitle: '수라간 요리 수업',
+  eventSubtitle: '쥐매력과 쥐체력을 올려라!',
+  strip: 'linear-gradient(90deg, #6ee7b7, #059669)',
+  desc: '수라간 상궁님이 리쿠를 불렀다.\n\n"쥐빈마마. 전하께서 즐겨 드시는 요리를 배워두시는 게 좋을 것 같사옵니다."\n\n쥐고을에서 쌀 갉아먹던 리쿠에겐 이게 다 낯설다ㄱ-\n\n어떻게 임할까.',
+  choices: [
+    { text: '열심히 배운다. 전하가 좋아하실 걸 만들고 싶어.', reward: '매력 +10, 체력 +5', statChanges: { 매력: 10, 체력: 5 } },
+    { text: '쥐고을식으로 만든다. 에멘탈 치즈 볶음밥은 내 특기야.', reward: '지력 +5, 매력 +5', statChanges: { 지력: 5, 매력: 5 } },
+    { text: '맛보다가 다 먹어버린다. 히히 배고팠어.', reward: '체력 +8, 품격 -5', statChanges: { 체력: 8, 품격: -5 } }
+  ]
+},
+
+// ────────────────────────────────
+// 5챕터
+// ────────────────────────────────
+{
+  id: 7,
+  title: '냉궁 사건',
+  type: 'story',
+  bg: 'bg-cold',
+  strip: 'linear-gradient(90deg, #93c5fd, #3b82f6)',
+  deco: '❄️',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '쥐빈이 된 지 얼마 지나지 않아.\n\n대비마마께서 리쿠를 부르셨다.\n\n"쥐빈을 왕궁 법도와 질을 해친 죄로\n냉궁형에 처하라."' },
+    { speaker: '리쿠', avatar: '🐭', text: '쮝...!!! 그런 것이 아닙니다 마마!!!!\n\n아니 내가 뭘 했다고ㅠ_ㅠ' },
+    { speaker: 'narrator', avatar: '📜', text: '그렇게 냉궁에 갇혔당.\n\n차가운 한기가 뼈를 찌르는 곳.\n\n그런데... 옆에 누군가 함께 있었다.' }
+  ],
+  choices: [
+    {
+      text: '"유우시 왜 여기 있어?" 놀란다.',
+      result: '"주군의 명입니다."\n\n전하가 유우시를 내 옆에 붙여두셨다는 거다.\n\n"...한심하긴."\n\n무뚝뚝하게 말하면서도 자기 겉옷을 벗어\n나한테 걸쳐줬다.\n\n다음날 아침.\n내 몸 위에 유우시 겉옷이 덮여있었다.\n그는 사라져 있었다.\n\n왠지 모를 냄새가 코끝을 스쳤당.',
+      okje: 3, uusi: 15,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +15'],
+    },
+    {
+      text: '전하가 보고 싶어서 눈물이 났당.',
+      result: '눈물이 흘렀당.\n\n냉궁 안에서 혼자.\n\n그때 유우시가 들어왔다.\n"우십니까."\n"...아니야."\n"예."\n\n유우시는 더 이상 묻지 않았다.\n그냥 옆에 앉아있었다.\n\n이상하게 조금은 덜 추웠당.',
+      okje: 5, uusi: 10,
+      statChanges: { 담력: 3 },
+      tags: ['옥제 +5', '유우시 +10'],
+    },
+    {
+      text: '쳇바퀴도 없고 해바라기씨도 없다. 체조나 한다.',
+      result: '냉궁 안에서 혼자 체조를 했당.\n\n유우시가 들어왔다가 이 광경을 보고 굳었당.\n\n"...뭐 하십니까."\n"체조. 춥잖아."\n\n유우시가 잠깐 멈추더니 옆에서 같이 했다.\n\n둘이 냉궁에서 체조하는 초유의 사태 발생.',
+      okje: 0, uusi: 12,
+      statChanges: { 체력: 8, 담력: 5 },
+      tags: ['유우시 +12', '체력 +8'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 6챕터
+// ────────────────────────────────
+{
+  id: 8,
+  title: '정상궁과의 관계',
+  type: 'story',
+  bg: 'bg-palace',
+  strip: 'linear-gradient(90deg, #c4b5fd, #7c3aed)',
+  deco: '📜',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '정상궁님은 리쿠에게 차가웠다.\n\n다른 후궁들에겐 친절하지만.\n리쿠에게만은 달랐다.\n\n"쥐빈마마. 걸음걸이가 또 틀렸습니다."' },
+    { speaker: '리쿠', avatar: '🐭', text: '서럽당ㅠ_ㅠ\n\n내가 쥐인 탓일까.\n쥐 주제에 정2품 후궁이 되어서 그런 걸까.' },
+    { speaker: '정상궁', avatar: '👩', text: '"다시 하십시오. 머리 위의 물잔이 또 흘렀습니다."' }
+  ],
+  choices: [
+    {
+      text: '"정상궁님. 리쿠 뭘 잘못했나요?" 직접 묻는다.',
+      result: '정상궁님이 잠깐 멈추셨다.\n\n"...잘못은 없습니다."\n"그럼 왜 저한테만."\n"...조심해야 할 것들이 많아서입니다. 마마."\n\n작게 말씀하셨다.\n\n어딘가 걱정하시는 것 같다는 걸 느꼈당.',
+      okje: 0, uusi: 0,
+      statChanges: { 품격: 8, 지력: 5, 담력: 5 },
+      tags: ['품격 +8', '지력 +5'],
+    },
+    {
+      text: '그냥 열심히 한다. 언젠가 인정받겠지.',
+      result: '백 번째 실패.\n\n백한 번째 도전.\n\n이번엔 흘리지 않았다.\n\n정상궁님이 아무 말도 안 하셨다.\n근데 그 눈빛이 조금 달라진 것 같았당.',
+      okje: 0, uusi: 0,
+      statChanges: { 품격: 12, 담력: 8 },
+      tags: ['품격 +12', '담력 +8'],
+    },
+    {
+      text: '전하한테 이르겠다고 한다.',
+      result: '"전하한테 말씀드릴 거야요."\n\n정상궁님의 표정이 굳었다.\n\n"...그렇게 하십시오."\n\n그냥 그러라고 하셨다ㄱ-\n\n이건 내가 진 것 같다.',
+      okje: 5, uusi: 0,
+      statChanges: { 품격: -5, 담력: 3 },
+      tags: ['옥제 +5', '품격 -5'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 C — 유우시 무술 수업
+// ────────────────────────────────
+{
+  id: 9,
+  title: '유우시 무술 수업',
+  type: 'event',
+  bg: 'bg-palace',
+  eventIcon: '🗡️',
+  eventTitle: '유우시 무술 수업',
+  eventSubtitle: '쥐체력과 쥐담력을 올려라!',
+  strip: 'linear-gradient(90deg, #93c5fd, #1d4ed8)',
+  desc: '유우시가 말했다.\n\n"궁 안에서 혼자 다니시면 위험합니다.\n기본적인 호신술 정도는 익혀두시는 게 좋겠습니다."\n\n리쿠 심쿵했당 히히\n어떻게 배울까.',
+  choices: [
+    { text: '진지하게 배운다. 유우시 말이니까.', reward: '체력 +10, 담력 +5, 유우시 +5', statChanges: { 체력: 10, 담력: 5 }, uusi: 5 },
+    { text: '"리쿠 자세 틀리지 않았거든!!" 우긴다.', reward: '담력 +5, 유우시 +3', statChanges: { 담력: 5 }, uusi: 3 },
+    { text: '일부러 틀려서 교정받는다. 히히', reward: '유우시 +10, 매력 +5', statChanges: { 매력: 5 }, uusi: 10 }
+  ]
+},
+
+// ────────────────────────────────
+// 7챕터
+// ────────────────────────────────
+{
+  id: 10,
+  title: '대비마마 매질과 첫 탈궁',
+  type: 'story',
+  bg: 'bg-danger',
+  strip: 'linear-gradient(90deg, #fca5a5, #dc2626)',
+  deco: '💔',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '다른 후궁들에게 피임탕을 먹이다 들켰다.\n\n대비마마 처소에 끌려갔당.' },
+    { speaker: '대비마마', avatar: '👵', text: '"투기가 어찌 이리 심한 것이냐!\n여봐라 회초리 가져오너라."' },
+    { speaker: 'narrator', avatar: '📜', text: '짜악 짜아악 짜아아아아악.\n\n종아리가 너무 아팠당.\n\n이젠 다 지겨웠당.\n\n그날 밤 전하 옆에서 잠든 척하다가\n몰래 궁을 빠져나왔다.' }
+  ],
+  choices: [
+    {
+      text: '쥐고을로 간다. 이모가 보고싶어.',
+      result: '"박씨이모.. 리쿠왔어요 히히"\n"에그머니!! 아이고 이놈아..."\n"이모...?"\n"너 여기 오면 안된다... 큰일 나."\n\n이모 눈에 눈물이 맺혀있었다.\n\n궁을 나온 뒤 더 힘들어진 고을 사람들 이야기를 들었당.',
+      okje: -3, uusi: 0,
+      statChanges: { 담력: 5, 지력: 8 },
+      tags: ['지력 +8'],
+      setFlag: 'left_palace_1'
+    },
+    {
+      text: '그냥 쥐궁 안 아지트 호수에서 마음을 달랜다.',
+      result: '호수 앞에 앉았당.\n\n달이 물에 비쳤당.\n\n얼마나 있었을까.\n\n뒤에서 발소리가 들렸당.\n유우시였다.\n\n아무 말 없이 옆에 앉았다.\n그냥 같이 달을 봤당.',
+      okje: 0, uusi: 8,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +8'],
+    },
+    {
+      text: '전하를 찾아간다. 억울함을 털어놓고 싶어.',
+      result: '밤늦게 전하 처소를 두드렸당.\n\n"전하... 리쿠 억울해요."\n\n전하가 잠시 날 보시더니\n그냥 옆에 앉으라고 하셨다.\n\n한참 들어주셨다.\n\n"우리 쥐빈이 많이 힘들었구나."',
+      okje: 15, uusi: 0,
+      statChanges: { 매력: 5 },
+      tags: ['옥제 +15'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 8챕터
+// ────────────────────────────────
+{
+  id: 11,
+  title: '쥐고을 귀환과 재입궁',
+  type: 'story',
+  bg: 'bg-village',
+  strip: 'linear-gradient(90deg, #6ee7b7, #059669)',
+  deco: '🌾',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '쥐고을에 잠깐 머물렀지만.\n\n내 수배지가 붙어있었다.\n\n"잡으면 포상치즈 모짜렐라 10인분."\n\n근데 수배지에 있는 리쿠 얼굴 완전 별로.\n실물이 더 귀여운데 히히' },
+    { speaker: '박씨이모', avatar: '👩', text: '"리쿠야... 제발 궁으로 돌아가야 해.\n네가 여기 있으면 마을이 위험해."' },
+    { speaker: 'narrator', avatar: '📜', text: '결심했다.\n\n다시 돌아가야 한다.\n\n에베레스트를 넘고 두만강을 넘고\n쥐덫을 피해가며 2박 8일 만에\n다시 궁으로 돌아왔당.' }
+  ],
+  choices: [
+    {
+      text: '정상궁님을 찾아간다.',
+      result: '"정상궁님... 저 돌아왔어요."\n\n정상궁님이 굳었다가\n손수건을 내 얼굴에 둘러주셨다.\n\n"어서 말을 낮추십시오."\n"하지만 저는 이제 후궁도 아닌데..."\n"제게 다시 모습을 드러내신 이상,\n다시 입궁하셔야 합니다."\n\n파인다이닝 모수에서 밥까지 사주셨다.',
+      okje: 0, uusi: 5,
+      statChanges: { 품격: 5 },
+      tags: ['품격 +5'],
+    },
+    {
+      text: '유우시를 찾는다.',
+      result: '"어명을 수행하겠습니다."\n"히야앙...!!!"\n\n유우시의 졸개들이 가마를 가져왔다.\n\n가마에 타면서 유우시를 봤당.\n귀가 빨개져 있었당.\n\n"걱정하셨습.. 아니 걱정하였느냐."\n"차라리 속이 시원했습니다."\n\nㄱ- 이녀석.',
+      okje: 0, uusi: 15,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +15'],
+    },
+    {
+      text: '혼자 정문을 두드린다.',
+      result: '"리쿠 돌아왔어요!!"\n\n병사들이 당황했당.\n\n전하가 직접 나오셨다.\n\n"짐이 기다리고 있었소."\n\n그 말에 눈물이 터질 뻔했당.',
+      okje: 15, uusi: 0,
+      statChanges: { 담력: 10 },
+      tags: ['옥제 +15', '담력 +10'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 D — 쥐빈 품위 수업
+// ────────────────────────────────
+{
+  id: 12,
+  title: '쥐빈 품위 수업',
+  type: 'event',
+  bg: 'bg-palace',
+  eventIcon: '📖',
+  eventTitle: '쥐빈 품위 수업',
+  eventSubtitle: '쥐지력과 쥐품격을 올려라!',
+  strip: 'linear-gradient(90deg, #c4b5fd, #7c3aed)',
+  desc: '재입궁 후 정상궁님이 더 열심히 가르치기 시작했다.\n\n오늘은 궁중 예절과 역사 수업.\n\n"쥐빈마마. 이 나라의 건국 연도가 언제입니까?"\n\n리쿠 쥐사 출신이라 지도 읽기는 특기인데\n역사는 좀 어렵당ㄱ-\n어떻게 할까.',
+  choices: [
+    { text: '열심히 외운다. 리쿠 쥐이큐 높은 쥐거든.', reward: '지력 +12, 품격 +5', statChanges: { 지력: 12, 품격: 5 } },
+    { text: '모르겠어서 솔직하게 말한다. "모르옵니다..."', reward: '품격 +3, 지력 +5', statChanges: { 품격: 3, 지력: 5 } },
+    { text: '쥐사에서 배운 지식으로 돌려막는다.', reward: '지력 +8, 매력 +3', statChanges: { 지력: 8, 매력: 3 } }
+  ]
+},
+
+// ────────────────────────────────
+// 9챕터
+// ────────────────────────────────
+{
+  id: 13,
+  title: '로미마마의 등장',
+  type: 'story',
+  bg: 'bg-danger',
+  strip: 'linear-gradient(90deg, #fca5a5, #dc2626)',
+  deco: '🥀',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '정4품 로미마마가 회임했다는 소식이 들렸다.\n\n로미마마의 기세가 등등해졌다.\n\n덕분에 리쿠의 지위는 갈수록 낮아졌다.' },
+    { speaker: '로미마마', avatar: '🌹', text: '"어머 이리되면 쥐빈마마는 꼬리 잘린 쥐가 되는 것 아닙니까?"\n\n"전하의 총애 하나 믿고 설치던 설치류가... 정말 꼴 좋습니다."' },
+    { speaker: '리쿠', avatar: '🐭', text: '뭔가 이상하다.\n\n회임한 지 5개월이 넘었는데\n로미마마 배가 하이디라오 다녀온 수준밖에 안 불러있다.\n\n거짓 회임일 수도 있다...' }
+  ],
+  choices: [
+    {
+      text: '대비마마께 이 의심을 고한다.',
+      result: '"이런 망측한! 투기가 어찌 이리 심한 것이냐!"\n\n대비마마는 믿지 않으셨다.\n\n냉궁형에 처해졌당.\n\n리쿠 명탐정 쥐난인데...',
+      okje: 3, uusi: 0,
+      statChanges: { 담력: 5, 품격: -3 },
+      tags: ['옥제 +3'],
+    },
+    {
+      text: '유우시에게 말한다. 같이 증거를 찾자.',
+      result: '"로미마마 처소 뒤편을 살펴봐야 할 것 같습니다."\n\n유우시가 바로 움직였다.\n\n역시 이녀석 쓸모있당.',
+      okje: 0, uusi: 10,
+      statChanges: { 지력: 8 },
+      tags: ['유우시 +10', '지력 +8'],
+      setFlag: 'suspicious_romi'
+    },
+    {
+      text: '전하께 직접 말씀드린다.',
+      result: '"전하... 로미마마 회임이 이상한 것 같아요."\n\n전하가 잠깐 멈추셨다.\n\n"...짐도 그리 생각하고 있소."\n\n전하가 이미 알고 계셨다.',
+      okje: 12, uusi: 0,
+      statChanges: { 지력: 5 },
+      tags: ['옥제 +12', '지력 +5'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 10챕터
+// ────────────────────────────────
+{
+  id: 14,
+  title: '리쿠의 출생의 비밀',
+  type: 'story',
+  bg: 'bg-night',
+  strip: 'linear-gradient(90deg, #a78bfa, #7c3aed)',
+  deco: '🔮',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '유우시가 돌아온 날.\n\n그는 리쿠를 조심스럽게 불렀다.' },
+    { speaker: '유우시', avatar: '🗡️', text: '"마마. 왼쪽 어깨 뒤에 문양 같은 게 있습니까."' },
+    { speaker: '리쿠', avatar: '🐭', text: '"응? 어렸을 때부터 있던 점 같은 거?"\n"...점이 아닙니다."' },
+    { speaker: 'narrator', avatar: '📜', text: '유우시가 테무국에서 가져온 문서를 꺼냈다.\n\n그 안에 희미하게 그려진 문양 하나.\n\n리쿠 어깨에 있는 것과 똑같은 모양이었당.' }
+  ],
+  choices: [
+    {
+      text: '"설마... 나 테무국이랑 관련있어?" 눈치챈다.',
+      result: '"예."\n\n리쿠 친모가 테무 왕실 반대파 혈통이었다.\n리쿠를 쥐고을에 숨기고 사라진 것.\n\n"그럼 로미마마가 날 그렇게 죽이려 했던 게..."\n"후궁 투기가 아니었습니다."\n"처음부터."\n"예."\n\n방이 조용해졌당.',
+      okje: 0, uusi: 8,
+      statChanges: { 지력: 10 },
+      tags: ['유우시 +8', '지력 +10'],
+      setFlag: 'knows_origin'
+    },
+    {
+      text: '"쥐고을 쥐 아니었어...?" 무너진다.',
+      result: '"...출신이 어디든 마마는 마마입니다."\n"그게 위로야 지금?"\n"열심히 생각한 건데요."\n"ㄱ-"\n\n어이가 없어서 피식 웃음이 나왔당.\n\n이상하게 그 어색한 위로가\n제일 마음에 닿았당.',
+      okje: 0, uusi: 15,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +15'],
+      setFlag: 'knows_origin'
+    },
+    {
+      text: '전하한테 이용당한 건지 물어본다.',
+      result: '"전하가 날 이용한 건가."\n"그건 아닐 겁니다."\n"확신해?"\n"전하께서 마마를 대하시는 걸 십년 넘게 봐왔습니다.\n그건 이용이 아닙니다."\n\n유우시가 이렇게까지 단호한 건 처음이었당.',
+      okje: 8, uusi: 8,
+      statChanges: { 지력: 5 },
+      tags: ['옥제 +8', '유우시 +8'],
+      setFlag: 'knows_origin'
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 E — 루트별 특별 이벤트
+// ────────────────────────────────
+{
+  id: 15,
+  title: '특별한 밤',
+  type: 'event',
+  bg: 'bg-night',
+  eventIcon: '🌙',
+  eventTitle: '특별한 밤',
+  eventSubtitle: '호감도를 높여라!',
+  strip: 'linear-gradient(90deg, #312e81, #1e3a8a)',
+  desc: '밤이 깊었다.\n\n전하가 쥐궁으로 찾아오셨다.\n유우시도 순찰을 돌고 있었다.\n\n어떻게 이 밤을 보낼까.',
+  choices: [
+    { text: '전하랑 밤새 이야기 나눈다. 별 보면서.', reward: '옥제 +15, 매력 +8', statChanges: { 매력: 8 }, okje: 15 },
+    { text: '유우시랑 호수에서 별 본다.', reward: '유우시 +15, 지력 +5', statChanges: { 지력: 5 }, uusi: 15 },
+    { text: '혼자 해바라기씨 먹으면서 쉰다.', reward: '체력 +10', statChanges: { 체력: 10 } }
+  ]
+},
+
+// ────────────────────────────────
+// 11챕터
+// ────────────────────────────────
+{
+  id: 16,
+  title: '테무국의 협박',
+  type: 'story',
+  bg: 'bg-danger',
+  strip: 'linear-gradient(90deg, #fca5a5, #991b1b)',
+  deco: '⚠️',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '테무국에서 사신이 왔다.\n\n"리쿠 마마를 테무국으로 넘기시오.\n거부하면 선전포고입니다."' },
+    { speaker: '리쿠', avatar: '🐭', text: '나 때문에 전쟁이 나면 안 되잖아.\n\n어떻게 해야 하지.' },
+    { speaker: '유우시', avatar: '🗡️', text: '"전하가 움직이고 계십니다.\n당분간 마마는 아무것도 하지 마십시오."' }
+  ],
+  choices: [
+    {
+      text: '"전하한테 나 넘기라고 해요." 희생하려 한다.',
+      result: '"그 말 다시 하면."\n전하가 날 보셨다.\n"짐이 쥐잡기 놀이 시킨다."\n\n협박을 협박으로 막으시는 전하.\n\n"전하는 강해."\n"우리 쥐빈이 있는 한 그렇소."',
+      okje: 15, uusi: 0,
+      statChanges: { 담력: 8 },
+      tags: ['옥제 +15', '담력 +8'],
+    },
+    {
+      text: '유우시에게 도움을 청한다. "같이 뭔가 할 수 있지 않을까."',
+      result: '"테무국 반대파와 연결할 수 있습니다."\n\n유우시가 말했다.\n\n"어머니 덕분에 테무 말을 할 줄 알고\n내부 사정도 압니다."\n\n이 정보가 나중에 전하께 전달됐다.',
+      okje: 3, uusi: 12,
+      statChanges: { 지력: 8 },
+      tags: ['유우시 +12', '지력 +8'],
+    },
+    {
+      text: '"리쿠가 직접 테무국 반대파를 만나겠어." 나선다.',
+      result: '"안 됩니다."\n유우시가 즉각 막았다.\n\n"마마가 다시 화살 맞는 꼴은 못 봅니다."\n\n그 말이 오래 귓가에 남았다.',
+      okje: 0, uusi: 10,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +10'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 F — 테무 춤 연습
+// ────────────────────────────────
+{
+  id: 17,
+  title: '테무 춤 연습',
+  type: 'event',
+  bg: 'bg-palace',
+  eventIcon: '💃',
+  eventTitle: '테무 춤 연습',
+  eventSubtitle: '쥐매력을 올려라!',
+  strip: 'linear-gradient(90deg, #fbbf24, #d97706)',
+  desc: '로미마마가 연회에서 테무 춤을 추라고 했다.\n\n유우시가 가르쳐주겠다고 했다.\n\n"테무국 춤은 어머니께 배웠습니다."\n\n유우시가 내 손목을 잡고 동작을 고쳐줄 때\n심장이 이상하게 쿵쾅거렸당.\n\n어떻게 연습할까.',
+  choices: [
+    { text: '진지하게 배운다. 완벽하게 추고 싶어.', reward: '매력 +12, 체력 +5, 유우시 +8', statChanges: { 매력: 12, 체력: 5 }, uusi: 8 },
+    { text: '자꾸 실수한다. 교정받는 게 좋아서ㅎ', reward: '유우시 +12, 매력 +5', statChanges: { 매력: 5 }, uusi: 12 },
+    { text: '혼자 연습한다. 유우시 심장이 이상해서.', reward: '매력 +8, 담력 +3', statChanges: { 매력: 8, 담력: 3 } }
+  ]
+},
+
+// ────────────────────────────────
+// 12챕터 — 분기점
+// ────────────────────────────────
+{
+  id: 18,
+  title: '연회와 선택',
+  type: 'story',
+  bg: 'bg-palace',
+  strip: 'linear-gradient(90deg, #f9a8d4, #7c3aed)',
+  deco: '🌸',
+  isBranch: true,
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '연회가 열렸다.\n\n리쿠는 테무 의상을 입고 춤을 췄다.\n\n엉덩이 부분이 또 찢어졌당.\n\n이번엔 어딘가 더 화려하게.\n만천하의 눈앞에서.\n\n쥐꼬리가 드러났당.' },
+    { speaker: '리쿠', avatar: '🐭', text: '로미마마 이 나쁜...\n\n이건 일부러 찢어지는 옷감이었던 거다.\n\n근데 일단 배에 천을 묶어서\n꼬리는 숨겼당. 히히 쥐능 대박.' },
+    { speaker: 'narrator', avatar: '📜', text: '연회가 끝나가는 지금.\n\n내 마음이 향하는 곳은.' }
+  ],
+  choices: [
+    {
+      text: '전하를 향해 달려간다. 전하 품이 가장 안전해.',
+      result: '전하가 리쿠를 보시더니\n쥐덩이를 만지작거리셨다.\n\n"오늘밤 쥐궁에 가겠소."\n"히야아앙!!!"\n\n전하 루트로 향한다.',
+      okje: 20, uusi: 0,
+      statChanges: { 매력: 5 },
+      setRoute: 'okje',
+      tags: ['옥제 루트 확정'],
+    },
+    {
+      text: '유우시를 찾는다. 이 감정이 뭔지 알 것 같아.',
+      result: '유우시가 귀를 새빨갛게 물들인 채\n다른 곳을 보고 있었다.\n\n"이녀석..."\n\n유우시 루트로 향한다.',
+      okje: 0, uusi: 20,
+      statChanges: { 담력: 5 },
+      setRoute: 'uusi',
+      tags: ['유우시 루트 확정'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 13챕터 — 옥제 루트
+// ────────────────────────────────
+{
+  id: 19,
+  title: '화살',
+  type: 'story',
+  bg: 'bg-danger',
+  route: 'okje',
+  strip: 'linear-gradient(90deg, #fca5a5, #dc2626)',
+  deco: '🏹',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '사냥 연회.\n\n로미마마가 사냥 놀이를 청했다.\n\n말을 타고 달리던 중.\n\n저 멀리 로미마마 측 사람이\n전하를 향해 화살을 겨누는 게 보였다.' },
+    { speaker: '리쿠', avatar: '🐭', text: '안 돼.\n\n전하가 다치면 안 돼.' }
+  ],
+  choices: [
+    {
+      text: '"전하!!!" 전하 앞으로 몸을 날린다.',
+      result: '"쥐빈!!"\n\n화살이 가슴에 박혔다.\n\n"쥐독이 발려있습니다."\n\n토쿠노의 목소리가 들렸다.\n차가운 손이 내 볼을 감쌌다.\n\n"말하지 마십시오."\n\n전하 목소리가 떨리고 있었다.\n"쥐빈!! 쥐빈 정신 차리거라!!!"',
+      okje: 20, uusi: 0,
+      statChanges: { 담력: 15, 체력: -10 },
+      tags: ['옥제 +20', '담력 +15'],
+      setFlag: 'arrow_hit'
+    },
+    {
+      text: '"위험해요!!" 큰소리로 외친다.',
+      result: '전하가 고개를 돌리셨고\n유우시가 즉각 반응했다.\n\n화살은 빗나갔다.\n\n아무도 다치지 않았다.\n\n전하가 날 보셨다.\n"용케 알아챘구나."',
+      okje: 15, uusi: 5,
+      statChanges: { 담력: 10, 지력: 5 },
+      tags: ['옥제 +15'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 G 옥제 — 회복
+// ────────────────────────────────
+{
+  id: 20,
+  title: '회복의 시간',
+  type: 'event',
+  bg: 'bg-palace',
+  route: 'okje',
+  eventIcon: '🌹',
+  eventTitle: '회복의 시간',
+  eventSubtitle: '전하와 함께',
+  strip: 'linear-gradient(90deg, #f9a8d4, #db2777)',
+  desc: '화살을 맞고 사흘 동안 의식을 잃었다.\n\n눈을 떴을 때 전하가 옆에 계셨다.\n\n"우리 쥐빈 드디어 깨어났구나."\n\n어떻게 반응할까.',
+  choices: [
+    { text: '"전하... 보고찌퍼쪄요." 애교를 부린다.', reward: '옥제 +15, 매력 +8', statChanges: { 매력: 8 }, okje: 15 },
+    { text: '"전하 많이 기다리셨어요?" 걱정해드린다.', reward: '옥제 +12, 품격 +5', statChanges: { 품격: 5 }, okje: 12 },
+    { text: '"유우시는요?" 유우시를 먼저 찾는다.', reward: '옥제 -5, 유우시 +8', statChanges: {}, okje: -5, uusi: 8 }
+  ]
+},
+
+// ────────────────────────────────
+// 14챕터 — 유우시 루트
+// ────────────────────────────────
+{
+  id: 21,
+  title: '낙인',
+  type: 'story',
+  bg: 'bg-night',
+  route: 'uusi',
+  strip: 'linear-gradient(90deg, #312e81, #4c1d95)',
+  deco: '🔒',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '유우시가 이상하다는 걸 느꼈다.\n\n뭔가 말하려다 안 하는 눈.\n\n어느 날 밤 리쿠가 따졌당.' },
+    { speaker: '리쿠', avatar: '🐭', text: '"너 정체가 뭐야?!"\n\n흥분해서 유우시 옷깃을 잡고\n거칠게 흔드는 순간.\n\n옷깃이 벌려지며 그의 가슴팍이 드러났다.' },
+    { speaker: 'narrator', avatar: '📜', text: '오래된 흉터.\n\n뭔가를 지진 것 같은 문양.\n\n"이게... 뭔.."\n"...낙인입니다."' }
+  ],
+  choices: [
+    {
+      text: '"너 추노했어?" 당황해서 물어본다.',
+      result: '"어머니가 테무국 노예셨습니다."\n\n유우시가 천천히 이야기했다.\n\n테무국 노예로 태어난 것.\n아버지가 싸튀한 것.\n토쿠노 가문에 수단으로 이용된 것.\n\n"흑... 쮜이이... 흐윽"\n"마마가 왜 우십니까."\n"쥐는 원래 이래..."',
+      okje: 0, uusi: 15,
+      statChanges: { 매력: 5 },
+      tags: ['유우시 +15'],
+      setFlag: 'knows_uusi_past'
+    },
+    {
+      text: '말없이 안아준다.',
+      result: '나도 모르게 유우시를 안아줬다.\n\n키에 비해 넓다고 생각했던 어깨가\n지금은 한없이 작은 어린아이처럼 느껴졌다.\n\n"마마..?"\n"오늘 나랑 같이 있어."\n"돌아가야합니다."\n"어명이다."\n"임금은 전하이신데요."',
+      okje: 0, uusi: 20,
+      statChanges: { 매력: 8, 담력: 3 },
+      tags: ['유우시 +20'],
+      setFlag: 'knows_uusi_past'
+    },
+    {
+      text: '"오해는 풀렸어. 근데 어머니 보고 싶지 않아?" 묻는다.',
+      result: '"늘 생각합니다."\n\n목소리가 떨려왔다.\n\n"찾으러 가고 싶지 않아?"\n"살아 계신지도 모르는데 찾으러 갔다가..."\n"이미 돌아가셨다는 걸 알게 되는 게."\n"두렵습니다."',
+      okje: 0, uusi: 15,
+      statChanges: { 지력: 5 },
+      tags: ['유우시 +15'],
+      setFlag: 'knows_uusi_past'
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 G 유우시 — 별 보는 밤
+// ────────────────────────────────
+{
+  id: 22,
+  title: '별 보는 밤',
+  type: 'event',
+  bg: 'bg-night',
+  route: 'uusi',
+  eventIcon: '⭐',
+  eventTitle: '별 보는 밤',
+  eventSubtitle: '유우시와 함께',
+  strip: 'linear-gradient(90deg, #1e3a8a, #312e81)',
+  desc: '유우시와 나란히 호수 앞에 앉았다.\n\n별이 물에 비쳐 반짝였다.\n\n"유우시는 끝나면 뭐하고 싶어?"\n\n유우시가 오래 하늘을 봤다.\n\n어떻게 이 순간을 보낼까.',
+  choices: [
+    { text: '그냥 조용히 옆에 있는다.', reward: '유우시 +12, 담력 +5', statChanges: { 담력: 5 }, uusi: 12 },
+    { text: '"나는 쥐고을 가고 싶어." 솔직하게 말한다.', reward: '유우시 +10, 매력 +5', statChanges: { 매력: 5 }, uusi: 10 },
+    { text: '"유우시 곁이면 어디든."이라고 말해버린다.', reward: '유우시 +18, 매력 +8', statChanges: { 매력: 8 }, uusi: 18 }
+  ]
+},
+
+// ────────────────────────────────
+// 15챕터 — 옥제 루트: 폐쥐 청원
+// ────────────────────────────────
+{
+  id: 23,
+  title: '폐쥐 청원',
+  type: 'story',
+  bg: 'bg-danger',
+  route: 'okje',
+  strip: 'linear-gradient(90deg, #fca5a5, #7f1d1d)',
+  deco: '⚖️',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '로미마마 측 대신이 폐쥐 청원을 올렸다.\n\n하나가 올리자 둘이 올렸다.\n둘이 올리자 열이 올렸다.\n\n전하가 혼자 막고 계셨다.' },
+    { speaker: '리쿠', avatar: '🐭', text: '전하가 나 때문에 혼자 싸우고 계신다.\n\n전하한테 너무 미안하다.' },
+    { speaker: 'narrator', avatar: '📜', text: '대비마마가 침묵하셨다.\n그 침묵이 사실상 동의였다.\n\n사흘째 저녁.\n전하가 쥐궁을 찾아오셨다.' }
+  ],
+  choices: [
+    {
+      text: '"전하 말려요. 리쿠 폐쥐 받아들일게요."',
+      result: '"그 말 다시 하면."\n\n전하가 내 손을 꽉 쥐셨다.\n\n"짐이 쥐잡기 놀이 시킨다."\n\n그 말에 피식 웃음이 나왔다.\n눈물이 날 것 같은데 웃음이 나왔다.',
+      okje: 15, uusi: 0,
+      statChanges: { 담력: 5, 매력: 5 },
+      tags: ['옥제 +15'],
+    },
+    {
+      text: '"전하... 리쿠 보고싶으면 어떡해요. 폐쥐되면."',
+      result: '"...짐도 보고싶겠지."\n\n솔직한 대답이었다.\n\n그 솔직함에 눈물이 터졌다.\n\n"흑... 전하..."\n"이리 온."\n\n전하가 날 안아주셨다.',
+      okje: 20, uusi: 0,
+      statChanges: { 매력: 8 },
+      tags: ['옥제 +20'],
+    },
+    {
+      text: '"전하 믿어요. 다 막아주실 거잖아요."',
+      result: '전하가 잠깐 멈추셨다.\n\n"...짐이 할 수 있는 한."',
+      okje: 12, uusi: 0,
+      statChanges: { 담력: 8 },
+      tags: ['옥제 +12'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 15챕터 — 유우시 루트: 페로몬
+// ────────────────────────────────
+{
+  id: 24,
+  title: '페로몬 사건',
+  type: 'story',
+  bg: 'bg-night',
+  route: 'uusi',
+  strip: 'linear-gradient(90deg, #ec4899, #7c3aed)',
+  deco: '💊',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '수라간에서 올라온 음식을 먹고 나서부터\n몸이 이상했다.\n\n로미마마 측 궁녀가 오메가 페로몬을 탄 것.' },
+    { speaker: '리쿠', avatar: '🐭', text: '"유우시 나 왜이래 몸이..."\n"...마마?"\n"더워... 뭔가 이상해..."' },
+    { speaker: 'narrator', avatar: '📜', text: '유우시가 눈치챈 순간 이미 늦었다.\n\n페로몬 냄새가 유우시한테도 닿아버린 것.\n\n"나도 남자야."' }
+  ],
+  choices: [
+    {
+      text: '"나는 전하의 쥐야 이러면 안 돼." 밀어낸다.',
+      result: '"쥐를 상대로 뭘 한다는 건지..."\n\n유우시가 헛웃음을 짓더니\n욕조의 물을 손으로 한 번 저어보곤\n나를 등진 채 발걸음을 옮겼다.\n\n근데 귀가 빨개져 있었다.\n짜식.',
+      okje: 5, uusi: 8,
+      statChanges: { 담력: 8 },
+      tags: ['유우시 +8'],
+    },
+    {
+      text: '밀어내지 못한다. 어쩌면 리쿠는 이걸 바라왔을지도.',
+      result: '그렇게 그날 밤을.\n\n다음날 아침.\n유우시가 굳어있었다.\n\n"...마마."\n"응."\n"기억하십니까."\n"...히야앙..."',
+      okje: 0, uusi: 20,
+      statChanges: { 매력: 5 },
+      tags: ['유우시 +20'],
+      setFlag: 'pheromone_night'
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 16챕터 — 옥제 루트: 폐쥐 전날 밤
+// ────────────────────────────────
+{
+  id: 25,
+  title: '폐쥐 전날 밤',
+  type: 'story',
+  bg: 'bg-night',
+  route: 'okje',
+  strip: 'linear-gradient(90deg, #1e1b4b, #312e81)',
+  deco: '🕯️',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '폐쥐 처리는 다음날 아침으로 정해졌다.\n\n그날 밤.\n\n전하가 유우시를 은밀하게 부르셨다.\n\n— 유우시 회상 —' },
+    { speaker: '옥제', avatar: '👑', text: '"내일 쥐빈은 폐쥐된다. 막을 수 없다."\n\n"리쿠한테는 짐이 보낸다는 말 하지 마라.\n그냥 도망치는 거라고 해라.\n\n짐을 원망하게 놔둬라.\n원망해야 잊는다. 행복해진다."' },
+    { speaker: '유우시', avatar: '🗡️', text: '"전하는... 괜찮으십니까. 진짜로."\n\n"괜찮지 않지.\n\n근데 리쿠가 궁에 있으면 계속 위험에 처한다.\n짐이 지켜줄 수 있는 한계가 있어.\n\n잘 살아라. 둘 다."' }
+  ],
+  choices: [
+    {
+      text: '(리쿠) 전하가 보고 싶어서 잠을 못 잔다.',
+      result: '마지막 밤.\n\n뒤척이다가 새벽이 됐다.\n\n전하 생각이 자꾸 났다.\n\n원망하면서도.\n보고 싶었다.',
+      okje: 10, uusi: 0,
+      statChanges: { 담력: 5 },
+      tags: ['옥제 +10'],
+    },
+    {
+      text: '(리쿠) 유우시한테 무섭다고 솔직하게 말한다.',
+      result: '"무서워."\n"예."\n"유우시도?"\n"...예."\n\n유우시가 무섭다고 한 건 처음이었다.\n\n"같이 무서우면 덜 무서운 것 같아."\n"...그렇습니까."',
+      okje: 0, uusi: 10,
+      statChanges: { 담력: 5, 매력: 3 },
+      tags: ['유우시 +10'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 16챕터 — 유우시 루트: 회임과 폐쥐
+// ────────────────────────────────
+{
+  id: 26,
+  title: '회임과 폐쥐',
+  type: 'story',
+  bg: 'bg-danger',
+  route: 'uusi',
+  strip: 'linear-gradient(90deg, #fca5a5, #7f1d1d)',
+  deco: '💔',
+  scenes: [
+    { speaker: '어의', avatar: '🏥', text: '"쥐빈마마... 회임이십니다."' },
+    { speaker: '리쿠', avatar: '🐭', text: '남쥐인 내가.\n\n전하 씨가 아닌 아이가 내 안에.\n\n히야앙...' },
+    { speaker: 'narrator', avatar: '📜', text: '로미마마 측이 즉각 폐쥐 청원을 올렸다.\n\n대신들 전원이 동조했다.\n\n폐쥐가 확정됐다.' }
+  ],
+  choices: [
+    {
+      text: '"유우시 어떡해." 유우시를 찾는다.',
+      result: '"내 탓입니다."\n"페로몬 탄 건 로미마마잖아."\n"그래도."\n"유우시."\n"..."\n"나도 밀어내지 못했어."\n\n유우시가 굳었다.\n\n"평생 미안할 겁니다."',
+      okje: 0, uusi: 15,
+      statChanges: { 담력: 5 },
+      tags: ['유우시 +15'],
+    },
+    {
+      text: '전하한테 너무 미안해서 눈물이 났다.',
+      result: '그날 밤 전하가 쥐궁을 찾아오셨다.\n\n"전하 죄송해요."\n"짐한테 사과하지 마라."\n\n전하가 날 안아주셨다.\n\n"짐도 알고 있었소. 다."',
+      okje: 10, uusi: 5,
+      statChanges: { 매력: 3 },
+      tags: ['옥제 +10'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 17챕터 — 폐쥐 당일 (공통)
+// ────────────────────────────────
+{
+  id: 27,
+  title: '폐쥐 당일',
+  type: 'story',
+  bg: 'bg-danger',
+  strip: 'linear-gradient(90deg, #fca5a5, #dc2626)',
+  deco: '🥀',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '후궁 옷이 벗겨졌다.\n\n쥐빈 패물이 하나씩 회수됐다.\n크롬하츠 목걸이.\n귀걸이.\n팔찌.\n\n하나씩 없어질 때마다\n진짜 쥐빈이 아니게 되어가는 것 같았다.' },
+    { speaker: 'narrator', avatar: '📜', text: '끌려나오는 길.\n\n전하가 멀리 서 계셨다.\n\n표정이 없으셨다.\n리쿠를 보지 않으셨다.\n\n"전하."\n\n전하가 고개를 돌리셨다.\n눈이 마주쳤다.\n\n그리고 다시 고개를 돌려버리셨다.\n\n눈물이 터졌다.' },
+    { speaker: '유우시', avatar: '🗡️', text: '"가십시다."\n\n유우시가 손목을 잡았다.\n\n궁 뒷편.\n마차가 있었다.' }
+  ],
+  choices: [
+    {
+      text: '"전하가 보낸 거야." 다 알고 마차에 탄다.',
+      result: '"유우시 너는 왜 따라와."\n"...어명입니다."\n"전하가 같이 가라고 했어?"\n"예."\n\n마차가 달렸다.\n궁이 점점 멀어졌다.\n\n"전하가... 진짜 보낸 거야."\n\n유우시가 대답하지 않았다.\n그 침묵이 대답이었다.\n\n리쿠가 유우시 품에 얼굴을 묻고\n소리 없이 울었다.',
+      okje: 10, uusi: 10,
+      statChanges: { 담력: 8 },
+      tags: ['감동 ++++'],
+    },
+    {
+      text: '"마차는 왜..." 영문을 모른 채 탄다.',
+      result: '"지금 설명 못 합니다. 일단 타세요."\n\n마차가 움직이기 시작했다.\n\n뒤를 돌아봤다.\n멀어지는 궁.\n저 안에 전하가 계신다.\n\n"전하는."\n"...가셔야 합니다."\n\n눈물이 흘렀다.',
+      okje: 8, uusi: 8,
+      statChanges: { 담력: 5 },
+      tags: [],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 이벤트 H — 도망자 일상
+// ────────────────────────────────
+{
+  id: 28,
+  title: '도망자 일상',
+  type: 'event',
+  bg: 'bg-village',
+  eventIcon: '🏠',
+  eventTitle: '작은 집에서',
+  eventSubtitle: '새로운 생활',
+  strip: 'linear-gradient(90deg, #6ee7b7, #059669)',
+  desc: '마차가 멈춘 곳.\n작은 마을.\n방 두 개짜리 허름한 집.\n\n유우시 밥 솜씨는 처참했다.\n쌀이 안 익어있었다.\n\n"이게 뭐야."\n"죽입니다."\n"쌀이 딱딱해."\n"...배운 적이 없습니다."\n\n어떻게 할까.',
+  choices: [
+    { text: '"비켜. 리쿠가 할게." 직접 끓인다.', reward: '매력 +10, 체력 +5, 유우시 +8', statChanges: { 매력: 10, 체력: 5 }, uusi: 8 },
+    { text: '못질이라도 가르쳐준다. 집 고쳐야 하잖아.', reward: '체력 +8, 유우시 +10', statChanges: { 체력: 8 }, uusi: 10 },
+    { text: '그냥 같이 굶는다. 히히 이것도 추억이야.', reward: '담력 +5, 유우시 +5', statChanges: { 담력: 5 }, uusi: 5 }
+  ]
+},
+
+// ────────────────────────────────
+// 18챕터 — 전하의 역습
+// ────────────────────────────────
+{
+  id: 29,
+  title: '전하의 역습',
+  type: 'story',
+  bg: 'bg-palace',
+  strip: 'linear-gradient(90deg, #fbbf24, #d97706)',
+  deco: '⚔️',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '— 한편 —\n\n모두가 잠든 밤.\n궁 깊숙한 처소에 촛불 하나가 켜져 있었다.\n\n옥제는 홀로 앉아 붓을 움직이고 있었다.\n\n밀서였다.\n테무국 반대파에게 보내는 것.\n\n글씨는 빠르고 단호했다.\n손끝이 흔들리지 않았다.' },
+    { speaker: 'narrator', avatar: '📜', text: '"리쿠."\n\n소리 내어 부르지는 않았다.\n입술만 움직였다.\n\n밥은 먹고 있는 게냐.\n\n대답은 없었다.\n처음부터 기대하지 않았다.' },
+    { speaker: 'narrator', avatar: '📜', text: '테무국 내부에서 반대파가 들고일어났다.\n\n로미마마는 고립됐다.\n\n증거가 하나씩 공개됐다.\n\n그리고 전하는 짧은 쪽지를 썼다.\n\n딱 두 줄.\n\n봉했다.\n\n"리쿠에게."\n\n전령을 보냈다.' }
+  ],
+  choices: [
+    {
+      text: '(리쿠) 쪽지를 펼친다.',
+      result: '전하 인장이었다.\n\n손이 떨렸다.\n\n펼쳤다.\n\n"죄인의 딱지는 벗겼소. 그걸로 됐소."\n\n돌아오라는 말이 없었다.\n유우시도 데려오라는 말이 없었다.\n\n죄인은 아니라고.\n살아도 된다고.\n그것만이었다.\n\n"전하."\n\n눈물이 쪽지 위로 떨어졌다.',
+      okje: 15, uusi: 5,
+      statChanges: { 담력: 5 },
+      tags: ['옥제 +15'],
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 19챕터 — 선택
+// ────────────────────────────────
+{
+  id: 30,
+  title: '봄날의 선택',
+  type: 'story',
+  bg: 'bg-village',
+  strip: 'linear-gradient(90deg, #f9a8d4, #6ee7b7)',
+  deco: '🌸',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '봄이 왔다.\n\n작은 마을.\n허름한 집.\n유우시와 나란히 마루에 앉아있다.\n\n전하 쪽지가 품에 있다.\n\n죄인은 아니라고.\n살아도 된다고.\n\n이제 어디서 어떻게 살까.' },
+    { speaker: '리쿠', avatar: '🐭', text: '전하 보고싶다.\n\n근데 전하가 행복하게 살라고 보냈잖아.\n\n그럼 행복하게 살아야지.' },
+    { speaker: 'narrator', avatar: '📜', text: '유우시가 옆에 있다.\n\n이 사람이랑 있으면\n어딘가 덜 무섭다.\n\n마음이 향하는 곳은.' }
+  ],
+  choices: [
+    {
+      text: '"쥐고을 가고 싶어. 나랑 거기서 살래?"',
+      result: '"어명입니까."\n"아니."\n"그럼."\n"그냥 내 마음이야."\n\n유우시가 오래 생각했다.\n\n"좋습니다."\n\n리쿠 쥐꼬리가 미친듯이 흔들렸다.',
+      okje: 0, uusi: 20,
+      statChanges: { 매력: 5 },
+      tags: ['유우시 +20'],
+      setFlag: 'chose_village'
+    },
+    {
+      text: '"전하 보고 싶어. 전하가 기다리고 계실 것 같아."',
+      result: '유우시가 날 봤다.\n\n"...예."\n\n짧게 대답했다.\n\n그렇게 둘이서 궁 방향으로 걸음을 옮겼다.\n\n전하가 기다리고 계실 것 같아서.',
+      okje: 20, uusi: 0,
+      statChanges: { 담력: 5 },
+      tags: ['옥제 +20'],
+      setFlag: 'chose_palace'
+    }
+  ]
+},
+
+// ────────────────────────────────
+// 20챕터 — 쥐고을
+// ────────────────────────────────
+{
+  id: 31,
+  title: '쥐고을',
+  type: 'story',
+  bg: 'bg-village',
+  strip: 'linear-gradient(90deg, #6ee7b7, #059669)',
+  deco: '🌾',
+  scenes: [
+    { speaker: 'narrator', avatar: '📜', text: '쥐고을.\n\n박씨이모가 문을 열다가 굳었다.' },
+    { speaker: '박씨이모', avatar: '👩', text: '"리쿠야."\n"이모."\n"어머나."' },
+    { speaker: 'narrator', avatar: '📜', text: '박씨이모가 리쿠를 안았다.\n\n한참을.\n말없이.\n\n홍씨아저씨가 나왔다.\n\n유우시를 보더니 씩 웃었다.\n\n"이거 아빠 쏙 빼닮았네~"' }
+  ],
+  choices: [
+    {
+      text: '얼굴을 가린다. 뺨이 빨개졌당.',
+      result: '유우시 귀가 새빨개졌다.\n리쿠 뺨도 새빨개졌다.\n\n"아 아저씨 진짜."\n"허허허."\n\n마을 사람들이 하나둘 나왔다.\n\n왁자지껄했다.\n\n리쿠가 그 한가운데서 웃었다.\n쥐꼬리가 신나게 흔들렸다.',
+      okje: 0, uusi: 10,
+      statChanges: { 매력: 5 },
+      tags: ['유우시 +10'],
+    },
+    {
+      text: '"히히. 맞아. 아빠야." 인정해버린다.',
+      result: '유우시가 굳었다.\n귀가 폭발할 것 같이 빨개졌다.\n\n"마마."\n"응."\n"..."\n\n할 말을 잃은 유우시.\n\n히히.',
+      okje: 0, uusi: 15,
+      statChanges: { 매력: 8, 담력: 5 },
+      tags: ['유우시 +15'],
+    }
+  ]
+},
+
+];
+
+// ══════════════════════════════════════════
+// 엔딩 데이터
+// ══════════════════════════════════════════
+const ENDINGS = {
+  okje: {
+    best: {
+      grade: 'best',
+      title: '옥제 베스트 엔딩\n— 전하의 쥐',
+      flowers: '🌸🌸🌸',
+      text: '전하가 리쿠를 기다리고 계셨다.\n\n폐쥐는 됐어도.\n죄인은 아니게 됐어도.\n전하는 그냥 기다리고 계셨다.\n\n"왔소."\n"전하... 보고찌퍼쪄요."\n"허허. 짐도 그랬소."\n\n전하가 리쿠 머리를 쓸어주셨다.\n\n신분도 없고 직위도 없지만.\n전하 곁에 있는 것만으로 됐당.\n\n"전하 곁에 있으면 됐어요. 히히."\n"허허 이런 앙큼한."\n\n쥐꼬리가 살랑살랑.'
+    },
+    normal: {
+      grade: 'normal',
+      title: '옥제 노멀 엔딩\n— 에멘탈 치즈 두 덩이',
+      flowers: '🌸🌸',
+      text: '궁으로 돌아갔당.\n\n전하는 여전히 바쁘셨다.\n외교 문제. 대신들. 테무국.\n\n리쿠는 다시 그 틈새에서 살아가기 시작했당.\n\n가끔 전하가 야식을 보내오셨다.\n에멘탈 치즈 두 덩이.\n\n그것만으로도 전하가 생각하고 계신다는 거 알았당.\n\n히히.'
+    },
+    bad: {
+      grade: 'bad',
+      title: '옥제 배드 엔딩\n— 허수아비 쥐',
+      flowers: '🥀',
+      text: '돌아갔지만.\n\n전하와 리쿠 사이에 뭔가 달라진 게 있었다.\n\n어색했다.\n서로 말수가 줄었다.\n\n전하는 정사에 바쁘셨고.\n리쿠는 텅 빈 쥐궁에 혼자 있는 날이 늘었당.\n\n창밖을 보며 쥐고을이 그리웠당.\n쌀 갉아먹고 싶다...\n\n쮝.'
+    }
+  },
+  uusi: {
+    best: {
+      grade: 'best',
+      title: '유우시 베스트 엔딩\n— 별이 잘 보이는 곳',
+      flowers: '⭐⭐⭐',
+      text: '쥐고을 언덕.\n\n"여기 어때. 나랑 여기서 살래."\n\n유우시가 오래 생각했다.\n그리고.\n\n"좋습니다."\n\n짧고 단호하게.\n\n리쿠 쥐꼬리가 미친듯이 흔들렸당.\n\n유우시가 처음으로 먼저 리쿠 머리에 손을 올렸다.\n천천히. 쓸어줬다.\n\n"...저도요."\n\n아주 작게. 그렇게 말했당.\n\n히히.'
+    },
+    normal: {
+      grade: 'normal',
+      title: '유우시 노멀 엔딩\n— 그냥요',
+      flowers: '⭐⭐',
+      text: '쥐고을에서 살기 시작했당.\n\n유우시는 밥을 못 했다.\n리쿠가 다 해줬다.\n\n유우시는 못질을 못 했다.\n리쿠가 가르쳐줬다.\n\n그렇게 하나씩.\n\n가끔 유우시가 리쿠를 봤다.\n뭔가 말하려다 안 하는 눈으로.\n\n"왜."\n"...그냥요."\n\n그 그냥이 좋았당.'
+    },
+    bad: {
+      grade: 'bad',
+      title: '유우시 배드 엔딩\n— 쥐친구',
+      flowers: '🌙',
+      text: '리쿠가 말했다.\n\n"넌 내 제일 좋은 쥐 친구야."\n\n유우시가 굳었다.\n\n"...예."\n\n짧게 대답했다.\n귀가 빨개졌다.\n\n그게 다였다.\n\n유우시는 그 이후로도 리쿠 곁에 있었다.\n쥐친구로.\n\n쮝...'
+    }
+  }
+};
+
+// ══════════════════════════════════════════
+// 유틸
+// ══════════════════════════════════════════
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+function clampStat(v) { return Math.max(0, Math.min(100, v)); }
+
+function applyStatChanges(changes) {
+  if (!changes) return;
+  Object.entries(changes).forEach(([k, v]) => {
+    if (G.stats[k] !== undefined) G.stats[k] = clampStat(G.stats[k] + v);
+  });
+}
+
+function getCurrentChapter() {
+  const all = CHAPTERS;
+  let playable = all.filter(ch => {
+    if (!ch.route) return true;
+    if (ch.route === G.route) return true;
+    return false;
+  });
+  return playable[G.chapter] || null;
+}
+
+function showNotif(text) {
+  const el = document.createElement('div');
+  el.className = 'float-notif';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+// ══════════════════════════════════════════
+// 렌더링
+// ══════════════════════════════════════════
+const app = document.getElementById('app');
+
+function render() {
+  const ch = getCurrentChapter();
+  if (!ch) { renderEnding(); return; }
+  if (ch.type === 'event') { renderEvent(ch); return; }
+  renderStory(ch);
+}
+
+// ── 타이틀 ──
+function renderTitle() {
+  app.innerHTML = `
+    <div class="title-screen">
+      <div class="title-logo">쥐빈 연애 시뮬레이션</div>
+      <div class="title-sub">옥쥐 — 궁 안에 든 쥐</div>
+      <div class="title-divider">✿</div>
+      <div class="title-desc">
+        나는... 쥐다.<br>
+        사회적 배려쥐 전형으로 입궁한.<br>
+        쥐고을에서 제일 이쁜 쥐.<br><br>
+        <strong>옥제</strong>와 <strong>유우시</strong> 사이에서.<br>
+        리쿠의 마음은 어디로 향할까.<br><br>
+        선택에 따라 능력치와 호감도가 변하고<br>
+        엔딩이 달라진다.
+      </div>
+      <div class="title-divider">✿</div>
+      <button class="start-btn" onclick="startGame()">✿ 입궁하기 ✿</button>
+    </div>
+  `;
+}
+
+// ── HUD ──
+function renderHUD(ch) {
+  const okPct = clamp(G.okje);
+  const uuPct = clamp(G.uusi);
+  const progress = Math.round(((G.chapter + 1) / 20) * 100);
+  const routeLabel = G.route === 'okje' ? '옥제 루트' : G.route === 'uusi' ? '유우시 루트' : '공통';
+  const routeClass = G.route === 'none' ? 'none' : G.route;
+
+  const okjeHearts = '♥'.repeat(Math.floor(okPct / 20)) + '♡'.repeat(5 - Math.floor(okPct / 20));
+  const uusiHearts = '♥'.repeat(Math.floor(uuPct / 20)) + '♡'.repeat(5 - Math.floor(uuPct / 20));
+
+  let statBars = Object.entries(G.stats).map(([name, val]) => `
+    <div class="stat-item">
+      <div class="stat-icon">${STAT_ICONS[name]}</div>
+      <div class="stat-name">${name}</div>
+      <div class="stat-val">${val}</div>
+      <div class="stat-mini-bar">
+        <div class="stat-mini-fill" style="width:${val}%;background:${STAT_COLORS[name]}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="hud">
+      <div class="hud-top">
+        <div class="chapter-info">
+          <span class="chapter-badge">CHAPTER ${ch.id}</span>
+          <span class="chapter-title">${ch.title}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="route-badge ${routeClass}">${routeLabel}</span>
+          <button class="stat-toggle-btn" onclick="toggleStat()">능력치 ${G.statOpen ? '▲' : '▼'}</button>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-bottom:10px;">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+        <span class="progress-text">${G.chapter + 1}/20</span>
+      </div>
+      <div class="affection-row">
+        <div class="aff-item">
+          <span class="aff-label okje">♥ 옥제</span>
+          <div class="aff-bar-bg"><div class="aff-bar okje" style="width:${okPct}%"></div></div>
+          <span class="hearts" style="color:#ec4899;font-size:11px;">${okjeHearts}</span>
+        </div>
+        <div class="aff-item">
+          <span class="aff-label uusi">♥ 유우시</span>
+          <div class="aff-bar-bg"><div class="aff-bar uusi" style="width:${uuPct}%"></div></div>
+          <span class="hearts" style="color:#3b82f6;font-size:11px;">${uusiHearts}</span>
+        </div>
+      </div>
+      <div class="stat-panel ${G.statOpen ? 'open' : ''}" id="stat-panel">
+        ${statBars}
+      </div>
+    </div>
+  `;
+}
+
+function toggleStat() {
+  G.statOpen = !G.statOpen;
+  const panel = document.getElementById('stat-panel');
+  if (panel) panel.className = 'stat-panel ' + (G.statOpen ? 'open' : '');
+  const btn = document.querySelector('.stat-toggle-btn');
+  if (btn) btn.textContent = '능력치 ' + (G.statOpen ? '▲' : '▼');
+}
+
+// ── 스토리 챕터 ──
+function renderStory(ch) {
+  const speakerMap = {
+    narrator: { cls: 'narrator', label: '나레이션', avatar: '📜' },
+    리쿠: { cls: 'riku', label: '리쿠', avatar: '🐭' },
+    옥제: { cls: 'okje-sp', label: '옥 제', avatar: '👑' },
+    유우시: { cls: 'uusi-sp', label: '유우시', avatar: '🗡️' },
+    정상궁: { cls: 'other', label: '정상궁', avatar: '👩' },
+    궁녀: { cls: 'other', label: '궁 녀', avatar: '😤' },
+    대비마마: { cls: 'other', label: '대비마마', avatar: '👵' },
+    어의: { cls: 'other', label: '어 의', avatar: '🏥' },
+    병사: { cls: 'other', label: '병 사', avatar: '⚔️' },
+    박씨이모: { cls: 'other', label: '박씨이모', avatar: '👩' },
+    로미마마: { cls: 'other', label: '로미마마', avatar: '🌹' },
+  };
+
+  const sceneHTML = ch.scenes.map(s => {
+    const sp = speakerMap[s.speaker] || { cls: 'other', label: s.speaker, avatar: '💬' };
+    return `
+      <div class="scene-box" style="border-color:${ch.strip ? 'rgba(249,168,212,0.3)' : ''};">
+        <div class="scene-header">
+          <div class="speaker-avatar" style="background:rgba(249,168,212,0.15);">${s.avatar || sp.avatar}</div>
+          <span class="speaker-name ${sp.cls}">${sp.label}</span>
+        </div>
+        <div class="scene-text">${s.text}</div>
+        <div class="petal-deco">${ch.deco || '🌸'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const choicesHTML = ch.choices.map((c, i) => {
+    const locked = c.requires && G.stats[c.requires.stat] < c.requires.val;
+    const tagsHTML = (c.tags || []).map(function(t) {
+      var cls = t.includes('-') ? 'tag-minus' : t.includes('옥제') ? 'tag-okje' : t.includes('유우시') ? 'tag-uusi' : 'tag-stat';
+      return '<span class="choice-tag ' + cls + '">' + t + '</span>';
+    }).join('');
+    var cardClass = 'choice-card' + (locked ? ' locked' : '');
+    var numClass = 'choice-num' + (locked ? ' locked-icon' : '');
+    var numContent = locked ? '🔒' : (i + 1);
+    var onclickStr = locked ? '' : ' onclick="pickChoice(' + i + ')"';
+    var reqHTML = (locked && c.requires) ? '<div class="choice-req">🔒 ' + c.requires.stat + ' ' + c.requires.val + ' 이상 필요</div>' : '';
+    var tagsSection = tagsHTML ? '<div class="choice-tags">' + tagsHTML + '</div>' : '';
+    return '<div class="' + cardClass + '" id="choice-' + i + '"' + onclickStr + '>'
+      + '<div class="' + numClass + '">' + numContent + '</div>'
+      + '<div class="choice-content">'
+      + '<div class="choice-text">' + c.text + '</div>'
+      + reqHTML + tagsSection
+      + '</div></div>';
+  }).join('');
+
+  app.innerHTML = `
+    <div class="game-layout">
+      ${renderHUD(ch)}
+      ${sceneHTML}
+      <div class="choices-wrap" id="choices">${choicesHTML}</div>
+      <div class="result-card" id="result-card">
+        <div class="result-header">✿ 결과</div>
+        <div class="result-text" id="result-text"></div>
+        <div class="stat-changes" id="stat-changes"></div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextChapter()">다음으로 →</button>
+    </div>
+  `;
+}
+
+function pickChoice(i) {
+  const ch = getCurrentChapter();
+  const c = ch.choices[i];
+
+  // 중복 선택 방지
+  document.querySelectorAll('.choice-card').forEach((el, idx) => {
+    el.classList.add('disabled');
+    if (idx === i) el.classList.add('selected');
+    else el.style.opacity = '0.4';
+  });
+
+  // 스탯/호감도 적용
+  if (c.okje) G.okje = clamp(G.okje + c.okje);
+  if (c.uusi) G.uusi = clamp(G.uusi + c.uusi);
+  applyStatChanges(c.statChanges);
+  if (c.setFlag) G.flags[c.setFlag] = true;
+  if (c.setRoute) G.route = c.setRoute;
+
+  // 변화 텍스트
+  let changes = [];
+  if (c.okje > 0) changes.push(`<span class="stat-change plus">♥ 옥제 +${c.okje}</span>`);
+  if (c.okje < 0) changes.push(`<span class="stat-change minus">♥ 옥제 ${c.okje}</span>`);
+  if (c.uusi > 0) changes.push(`<span class="stat-change plus">♥ 유우시 +${c.uusi}</span>`);
+  if (c.uusi < 0) changes.push(`<span class="stat-change minus">♥ 유우시 ${c.uusi}</span>`);
+  if (c.statChanges) {
+    Object.entries(c.statChanges).forEach(([k, v]) => {
+      if (v > 0) changes.push(`<span class="stat-change plus">${STAT_ICONS[k]} ${k} +${v}</span>`);
+      if (v < 0) changes.push(`<span class="stat-change minus">${STAT_ICONS[k]} ${k} ${v}</span>`);
+    });
+  }
+
+  const resultCard = document.getElementById('result-card');
+  document.getElementById('result-text').textContent = c.result;
+  document.getElementById('stat-changes').innerHTML = changes.join('');
+  resultCard.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+
+  // 루트 확정 알림
+  if (c.setRoute === 'okje') showNotif('💗 옥제 루트로 향합니다');
+  if (c.setRoute === 'uusi') showNotif('💙 유우시 루트로 향합니다');
+}
+
+// ── 이벤트 챕터 ──
+function renderEvent(ch) {
+  const choicesHTML = ch.choices.map(function(c, i) {
+    return '<div class="event-choice" onclick="pickEvent(' + i + ', ' + ch.id + ')">'
+      + '<span>' + c.text + '</span>'
+      + '<span class="event-reward">' + c.reward + '</span>'
+      + '</div>';
+  }).join('');
+
+  app.innerHTML = `
+    <div class="game-layout">
+      ${renderHUD(ch)}
+      <div class="event-card">
+        <div class="event-header">
+          <span class="event-icon">${ch.eventIcon}</span>
+          <div>
+            <div class="event-title">${ch.eventTitle}</div>
+            <div class="event-subtitle">${ch.eventSubtitle}</div>
+          </div>
+        </div>
+        <div class="event-body">
+          <div class="event-desc">${ch.desc}</div>
+          <div class="event-choices" id="event-choices">${choicesHTML}</div>
+          <div class="result-card" id="result-card" style="margin-top:12px;">
+            <div class="result-header">✿ 결과</div>
+            <div class="result-text" id="result-text"></div>
+            <div class="stat-changes" id="stat-changes"></div>
+          </div>
+          <button class="next-btn" id="next-btn" onclick="nextChapter()" style="margin-top:12px;">다음으로 →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function pickEvent(i, chId) {
+  const ch = CHAPTERS.find(c => c.id == chId);
+  const c = ch.choices[i];
+
+  document.querySelectorAll('.event-choice').forEach((el, idx) => {
+    el.style.pointerEvents = 'none';
+    if (idx !== i) el.style.opacity = '0.4';
+    else el.style.background = 'var(--gold)';
+  });
+
+  if (c.okje) G.okje = clamp(G.okje + c.okje);
+  if (c.uusi) G.uusi = clamp(G.uusi + c.uusi);
+  applyStatChanges(c.statChanges);
+
+  let changes = [];
+  if (c.okje > 0) changes.push(`<span class="stat-change plus">♥ 옥제 +${c.okje}</span>`);
+  if (c.uusi > 0) changes.push(`<span class="stat-change plus">♥ 유우시 +${c.uusi}</span>`);
+  if (c.statChanges) {
+    Object.entries(c.statChanges).forEach(([k, v]) => {
+      if (v > 0) changes.push(`<span class="stat-change plus">${STAT_ICONS[k]} ${k} +${v}</span>`);
+      if (v < 0) changes.push(`<span class="stat-change minus">${STAT_ICONS[k]} ${k} ${v}</span>`);
+    });
+  }
+
+  const resultCard = document.getElementById('result-card');
+  document.getElementById('result-text').textContent = `${c.text} → ${c.reward}`;
+  document.getElementById('stat-changes').innerHTML = changes.join('');
+  resultCard.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+}
+
+// ── 다음 챕터 ──
+function nextChapter() {
+  G.chapter++;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ── 엔딩 ──
+function renderEnding() {
+  const route = G.route === 'none' ? (G.okje >= G.uusi ? 'okje' : 'uusi') : G.route;
+  const total = route === 'okje' ? G.okje : G.uusi;
+  const grade = total >= 70 ? 'best' : total >= 40 ? 'normal' : 'bad';
+  const ending = ENDINGS[route][grade];
+
+  const routeColor = route === 'okje' ? '#ec4899' : '#3b82f6';
+  const routeLabel = route === 'okje' ? '옥제 루트' : '유우시 루트';
+
+  const gradeClass = grade === 'best' ? 'grade-best' : grade === 'normal' ? 'grade-normal' : 'grade-bad';
+  const gradeLabel = grade === 'best' ? '✿ 베스트 엔딩' : grade === 'normal' ? '★ 노멀 엔딩' : '🥀 배드 엔딩';
+
+  const statItems = Object.entries(G.stats).map(([k, v]) => `
+    <div class="ending-stat">
+      <div class="ending-stat-label">${STAT_ICONS[k]} ${k}</div>
+      <div class="ending-stat-val" style="color:${STAT_COLORS[k]}">${v}</div>
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <div class="ending-screen">
+      <div class="ending-flowers">${ending.flowers}</div>
+      <span class="ending-grade ${gradeClass}">${gradeLabel}</span>
+      <span class="ending-route-badge" style="background:${route === 'okje' ? '#fdf2f8' : '#eff6ff'};color:${routeColor};border:1px solid ${routeColor}22;">${routeLabel}</span>
+      <div class="ending-title">${ending.title}</div>
+      <div class="ending-divider"></div>
+      <div class="ending-text">${ending.text}</div>
+      <div style="font-size:13px;font-weight:700;color:#6b7280;margin-bottom:1rem;">최종 능력치</div>
+      <div class="ending-stats">${statItems}</div>
+      <div style="font-size:13px;color:#6b7280;margin-bottom:1.5rem;">
+        옥제 호감도 ${Math.round(G.okje)} / 유우시 호감도 ${Math.round(G.uusi)}
+      </div>
+      <button class="retry-btn" onclick="startGame()">✿ 처음부터</button>
+      <button class="retry-btn" onclick="renderTitle()">타이틀로</button>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// 게임 시작
+// ══════════════════════════════════════════
+function startGame() {
+  G.chapter = 0;
+  G.route = 'none';
+  G.okje = 0;
+  G.uusi = 0;
+  G.stats = { 품격: 20, 지력: 20, 체력: 20, 매력: 20, 담력: 20 };
+  G.flags = {};
+  G.statOpen = false;
+  render();
+}
+
+// 초기 렌더
+renderTitle();
+</script>
+</body>
+</html>
